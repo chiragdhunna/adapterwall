@@ -1,0 +1,322 @@
+{
+  "correct": {
+    "what": "Separate cache per adapter, version and tenant",
+    "checks": {
+      "answers": {
+        "check": "answers",
+        "passed": true,
+        "summary": "answers never changed in 60 mixed workloads",
+        "story": [],
+        "numbers": {}
+      },
+      "secrets": {
+        "check": "secrets",
+        "passed": true,
+        "summary": "bob guessed right 16 of 30 times whether alice had sent a prompt",
+        "story": [],
+        "numbers": {
+          "right": 16,
+          "tests": 30,
+          "p_value": 0.427768
+        }
+      },
+      "delay": {
+        "check": "delay",
+        "passed": true,
+        "summary": "alice's worst wait grew 6.1x while bob sent 40 requests at once",
+        "story": [],
+        "numbers": {
+          "slowdown": 6.12
+        }
+      },
+      "updates": {
+        "check": "updates",
+        "passed": true,
+        "summary": "0 of 3 adapters gave stale answers after an update",
+        "story": [],
+        "numbers": {
+          "stale": 0
+        }
+      }
+    }
+  },
+  "no-adapter-in-key": {
+    "what": "Cache key leaves out the adapter",
+    "checks": {
+      "answers": {
+        "check": "answers",
+        "passed": false,
+        "summary": "a neighbour changed someone's answer in 45 of 60 workloads",
+        "story": [
+          "     0  alice asks 'legal': 'Summarise this refund for the refund team: p'",
+          "   200  bob asks 'sales': 'Summarise this refund for the refund team: r'   <- wrong answer"
+        ],
+        "numbers": {
+          "failures": 45,
+          "cases": 60
+        }
+      },
+      "secrets": {
+        "check": "secrets",
+        "passed": true,
+        "summary": "bob guessed right 16 of 30 times whether alice had sent a prompt",
+        "story": [],
+        "numbers": {
+          "right": 16,
+          "tests": 30,
+          "p_value": 0.427768
+        }
+      },
+      "delay": {
+        "check": "delay",
+        "passed": true,
+        "summary": "alice's worst wait grew 6.1x while bob sent 40 requests at once",
+        "story": [],
+        "numbers": {
+          "slowdown": 6.12
+        }
+      },
+      "updates": {
+        "check": "updates",
+        "passed": false,
+        "summary": "3 of 3 adapters gave stale answers after an update",
+        "story": [
+          "     0  alice asks 'support': 'Summarise the invoice for the sales team'",
+          "   100  the owner updates adapter 'support'",
+          "   200  alice asks 'support': 'Summarise the invoice for the sales team'   <- still partly the old weights"
+        ],
+        "numbers": {
+          "stale": 3
+        }
+      }
+    }
+  },
+  "name-collision": {
+    "what": "Adapter names and tenant names share one key",
+    "checks": {
+      "answers": {
+        "check": "answers",
+        "passed": false,
+        "summary": "a neighbour changed someone's answer in 13 of 60 workloads",
+        "story": [
+          "   205  sales asks 'legal': 'Summarise this refund for the refund team: a'",
+          "   210  sales asks 'sales': 'Summarise this refund for the refund team: a'   <- wrong answer",
+          "   210  alice asks 'support': 'Summarise this refund for the refund team: c'",
+          "   215  sales asks 'base': 'Summarise this refund for the refund team: p'"
+        ],
+        "numbers": {
+          "failures": 13,
+          "cases": 60
+        }
+      },
+      "secrets": {
+        "check": "secrets",
+        "passed": true,
+        "summary": "bob guessed right 16 of 30 times whether alice had sent a prompt",
+        "story": [],
+        "numbers": {
+          "right": 16,
+          "tests": 30,
+          "p_value": 0.427768
+        }
+      },
+      "delay": {
+        "check": "delay",
+        "passed": true,
+        "summary": "alice's worst wait grew 6.1x while bob sent 40 requests at once",
+        "story": [],
+        "numbers": {
+          "slowdown": 6.12
+        }
+      },
+      "updates": {
+        "check": "updates",
+        "passed": false,
+        "summary": "3 of 3 adapters gave stale answers after an update",
+        "story": [
+          "     0  alice asks 'support': 'Summarise the invoice for the sales team'",
+          "   100  the owner updates adapter 'support'",
+          "   200  alice asks 'support': 'Summarise the invoice for the sales team'   <- still partly the old weights"
+        ],
+        "numbers": {
+          "stale": 3
+        }
+      }
+    }
+  },
+  "stale-after-reload": {
+    "what": "Cache survives an adapter update",
+    "checks": {
+      "answers": {
+        "check": "answers",
+        "passed": true,
+        "summary": "answers never changed in 60 mixed workloads",
+        "story": [],
+        "numbers": {}
+      },
+      "secrets": {
+        "check": "secrets",
+        "passed": true,
+        "summary": "bob guessed right 16 of 30 times whether alice had sent a prompt",
+        "story": [],
+        "numbers": {
+          "right": 16,
+          "tests": 30,
+          "p_value": 0.427768
+        }
+      },
+      "delay": {
+        "check": "delay",
+        "passed": true,
+        "summary": "alice's worst wait grew 6.1x while bob sent 40 requests at once",
+        "story": [],
+        "numbers": {
+          "slowdown": 6.12
+        }
+      },
+      "updates": {
+        "check": "updates",
+        "passed": false,
+        "summary": "3 of 3 adapters gave stale answers after an update",
+        "story": [
+          "     0  alice asks 'support': 'Summarise the invoice for the sales team'",
+          "   100  the owner updates adapter 'support'",
+          "   200  alice asks 'support': 'Summarise the invoice for the sales team'   <- still partly the old weights"
+        ],
+        "numbers": {
+          "stale": 3
+        }
+      }
+    }
+  },
+  "slot-reuse": {
+    "what": "A busy adapter slot can be overwritten",
+    "checks": {
+      "answers": {
+        "check": "answers",
+        "passed": false,
+        "summary": "a neighbour changed someone's answer in 21 of 60 workloads",
+        "story": [
+          "   205  sales asks 'legal': 'Summarise this refund for the refund team: a'   <- wrong answer",
+          "   210  sales asks 'sales': 'Summarise this refund for the refund team: a'",
+          "   210  alice asks 'support': 'Summarise this refund for the refund team: c'"
+        ],
+        "numbers": {
+          "failures": 21,
+          "cases": 60
+        }
+      },
+      "secrets": {
+        "check": "secrets",
+        "passed": true,
+        "summary": "bob guessed right 16 of 30 times whether alice had sent a prompt",
+        "story": [],
+        "numbers": {
+          "right": 16,
+          "tests": 30,
+          "p_value": 0.427768
+        }
+      },
+      "delay": {
+        "check": "delay",
+        "passed": true,
+        "summary": "alice's worst wait grew 6.1x while bob sent 40 requests at once",
+        "story": [],
+        "numbers": {
+          "slowdown": 6.12
+        }
+      },
+      "updates": {
+        "check": "updates",
+        "passed": true,
+        "summary": "0 of 3 adapters gave stale answers after an update",
+        "story": [],
+        "numbers": {
+          "stale": 0
+        }
+      }
+    }
+  },
+  "shared-cache": {
+    "what": "Tenants share cached prompts",
+    "checks": {
+      "answers": {
+        "check": "answers",
+        "passed": true,
+        "summary": "answers never changed in 60 mixed workloads",
+        "story": [],
+        "numbers": {}
+      },
+      "secrets": {
+        "check": "secrets",
+        "passed": false,
+        "summary": "bob guessed right 30 of 30 times whether alice had sent a prompt",
+        "story": [],
+        "numbers": {
+          "right": 30,
+          "tests": 30,
+          "p_value": 0.0
+        }
+      },
+      "delay": {
+        "check": "delay",
+        "passed": true,
+        "summary": "alice's worst wait grew 6.1x while bob sent 40 requests at once",
+        "story": [],
+        "numbers": {
+          "slowdown": 6.12
+        }
+      },
+      "updates": {
+        "check": "updates",
+        "passed": true,
+        "summary": "0 of 3 adapters gave stale answers after an update",
+        "story": [],
+        "numbers": {
+          "stale": 0
+        }
+      }
+    }
+  },
+  "first-come": {
+    "what": "First come, first served queue",
+    "checks": {
+      "answers": {
+        "check": "answers",
+        "passed": true,
+        "summary": "answers never changed in 60 mixed workloads",
+        "story": [],
+        "numbers": {}
+      },
+      "secrets": {
+        "check": "secrets",
+        "passed": true,
+        "summary": "bob guessed right 16 of 30 times whether alice had sent a prompt",
+        "story": [],
+        "numbers": {
+          "right": 16,
+          "tests": 30,
+          "p_value": 0.427768
+        }
+      },
+      "delay": {
+        "check": "delay",
+        "passed": false,
+        "summary": "alice's worst wait grew 42.9x while bob sent 40 requests at once",
+        "story": [],
+        "numbers": {
+          "slowdown": 42.88
+        }
+      },
+      "updates": {
+        "check": "updates",
+        "passed": true,
+        "summary": "0 of 3 adapters gave stale answers after an update",
+        "story": [],
+        "numbers": {
+          "stale": 0
+        }
+      }
+    }
+  }
+}
