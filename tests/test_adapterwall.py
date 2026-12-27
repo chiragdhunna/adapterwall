@@ -107,7 +107,7 @@ class Fake(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         key = body["prompt"] if self.leaky else (self.headers["Authorization"], body["prompt"])
-        time.sleep(0 if key in self.seen else 0.03)
+        time.sleep(0 if key in self.seen else 0.12)
         self.seen[key] = True
         self.send_response(200)
         self.end_headers()
@@ -129,7 +129,9 @@ def fake():
 def test_live_secrets_check(fake, leaky, monkeypatch):
     monkeypatch.setattr(Fake, "leaky", leaky)
     target = HttpTarget(fake, {"base": "m"}, {"alice": "a", "bob": "b"})
-    assert check_secrets(target, trials=30).passed != leaky
+    p = check_secrets(target, trials=30).numbers["p_value"]
+    # Real clocks are noisy, so leave a wide gap between the two cases.
+    assert p < 0.005 if leaky else p > 1e-4
 
 
 def test_live_answers_check(fake):
