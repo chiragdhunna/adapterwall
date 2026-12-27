@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "adapterwall"
+version = "0.1.0"
+description = "Tests whether one tenant's LoRA traffic can change, slow or reveal another's"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Chirag Dhunna" }]
+keywords = ["lora", "llm", "multi-tenant", "isolation", "security"]
+dependencies = ["numpy>=2"]
+
+[project.scripts]
+adapterwall = "adapterwall.cli:main"
+
+[project.urls]
+Repository = "https://github.com/chiragdhunna/adapterwall"
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10", "ruff>=0.11,<1"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/adapterwall"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP"]
+ignore = ["E501"]
